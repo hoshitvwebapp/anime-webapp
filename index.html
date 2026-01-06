@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Anime Qidirish</title>
+<style>
+body { font-family: Arial; padding: 15px; }
+input, button { padding: 10px; width: 100%; margin-top: 10px; }
+.anime { margin-top: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h3>🔍 Anime qidirish</h3>
+<input id="search" placeholder="Anime nomini yozing">
+<button onclick="search()">Qidirish</button>
+
+<div id="results"></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = Telegram.WebApp;
+tg.expand();
+
+async function search(){
+    const q = document.getElementById("search").value;
+    const res = await fetch(`https://api.jikan.moe/v4/anime?q=${q}&limit=5`);
+    const data = await res.json();
+
+    const box = document.getElementById("results");
+    box.innerHTML = "";
+
+    data.data.forEach(anime => {
+        const div = document.createElement("div");
+        div.className = "anime";
+        div.innerText = anime.title;
+        div.onclick = () => selectAnime(anime);
+        box.appendChild(div);
+    });
+}
+
+async function selectAnime(anime){
+    // Episodes count
+    let eps = [];
+    if (anime.episodes) {
+        for (let i = 1; i <= anime.episodes; i++) {
+            eps.push(`Qism ${i}`);
+        }
+    }
+
+    tg.sendData(JSON.stringify({
+        title: anime.title,
+        episodes: eps
+    }));
+
+    tg.close();
+}
+</script>
+
+</body>
+</html>
